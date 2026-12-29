@@ -6,3 +6,4 @@ dist/
 *.exe
 *.dmg
 .claude/launch.json
+/video-2027/

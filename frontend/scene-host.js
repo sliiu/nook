@@ -116,6 +116,12 @@ const MARKET_CALLS = new Set([
   "sceneData",
   "setSceneData",
   "currentScene",
+  "openStage",
+  "closeStage",
+  "stageStatus",
+  "scheduleStage",
+  "cancelStageSchedule",
+  "cacheAsset",
 ]);
 const MARKET_EVENTS = [
   ["stateChanged", "state-changed"],
@@ -278,6 +284,12 @@ function bridgeSource() {
     sceneData: (id) => call("sceneData", [id || ""]),
     setSceneData: (id, value) => call("setSceneData", [id || "", value]),
     currentScene: () => call("currentScene", []),
+    openStage: (req) => call("openStage", [req || {}]),
+    closeStage: () => call("closeStage", []),
+    stageStatus: () => call("stageStatus", []),
+    scheduleStage: (schedule) => call("scheduleStage", [schedule || {}]),
+    cancelStageSchedule: (id) => call("cancelStageSchedule", [id || ""]),
+    cacheAsset: (url) => call("cacheAsset", [url || ""]),
   };
   const listeners = { "state-changed": new Set(), "pill-form": new Set() };
   const listen = (name) => (fn) => {

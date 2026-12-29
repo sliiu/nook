@@ -92,10 +92,14 @@ type Control struct {
 	// nil until the first read comes back.
 	playing  *NowPlaying
 	scenes   *scenes.Store
-	onScenes func()
-	onSize   func(w, h int)
-	prefs    *prefs.Store
-	onLang   func()
+	onScenes  func()
+	onSize    func(w, h int)
+	prefs        *prefs.Store
+	onLang       func()
+	stage        StageDriver
+	assetCache   AssetCache
+	schedulePath string
+	schedules    []storedSchedule
 }
 
 // NewControl wires backends and the tray shell. brightness may be nil; then
@@ -280,6 +284,8 @@ func (c *Control) watch(stop <-chan struct{}) {
 }
 
 func (c *Control) poll() {
+	c.checkStageSchedules(time.Now())
+
 	c.mu.Lock()
 	if c.dragging {
 		if level, err := c.audio.Level(); err == nil {

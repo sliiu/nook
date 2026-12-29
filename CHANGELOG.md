@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.11
+
+- Added generic full-screen stage primitives for scenes (`openStage`, `closeStage`, `stageStatus`): synchronized transparent click-through overlay windows across all displays with Esc to close.
+- Added persistent one-shot stage scheduling (`scheduleStage`, `cancelStageSchedule`, no sleep catch-up) and generic HTTPS media caching (`cacheAsset`) with local loopback byte-range playback.
+- Updated GitHub Actions release workflow to sign, notarize, and staple macOS `.dmg` and `.app` bundles with an Apple Developer ID certificate.
+
 ## 0.1.10
 
 - A scene can read what is playing. The state comes through; macOS 26 does not name the track. The farm shows it above the radio.

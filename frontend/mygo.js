@@ -91,6 +91,24 @@ export const Control = {
   checkForUpdates() {
     return call("Control.CheckForUpdates");
   },
+  openStage(req) {
+    return call("Control.OpenStage", req || {});
+  },
+  closeStage() {
+    return call("Control.CloseStage");
+  },
+  stageStatus() {
+    return call("Control.StageStatus");
+  },
+  scheduleStage(schedule) {
+    return call("Control.ScheduleStage", schedule || {});
+  },
+  cancelStageSchedule(id) {
+    return call("Control.CancelStageSchedule", id || "");
+  },
+  cacheAsset(url) {
+    return call("Control.CacheAsset", url || "");
+  },
 };
 
 function on(name, listener) {

@@ -49,6 +49,8 @@ var (
 	panel          *mygo.Window
 	settingsWindow *mygo.Window
 	bridge         *app.Control
+	stage          = &stageManager{}
+	hostMedia      *mediaCache
 	store          *scenes.Store
 	settings       *prefs.Store
 	watcher        chan struct{}
@@ -187,6 +189,7 @@ func popupMenu() {
 		}
 		items = append(items, mygo.Separator())
 	}
+	items = append(items, stageMenuItems()...)
 	items = append(items,
 		&mygo.MenuItem{Label: tr("settings"), Click: func(*mygo.MenuItem, *mygo.Window) { openSettings() }},
 		updateMenuItem(),
@@ -199,9 +202,37 @@ func popupMenu() {
 }
 
 var menuText = map[string]map[string]string{
-	"zh": {"settings": "设置…", "quit": "退出 Nook", "open": "打开"},
-	"en": {"settings": "Settings…", "quit": "Quit Nook", "open": "Open"},
-	"ja": {"settings": "設定…", "quit": "Nook を終了", "open": "開く"},
+	"zh": {
+		"settings":   "设置…",
+		"quit":       "退出 Nook",
+		"open":       "打开",
+		"stage.stop": "停止满屏舞台 (Esc)",
+	},
+	"en": {
+		"settings":   "Settings…",
+		"quit":       "Quit Nook",
+		"open":       "Open",
+		"stage.stop": "Stop Full-Screen Stage (Esc)",
+	},
+	"ja": {
+		"settings":   "設定…",
+		"quit":       "Nook を終了",
+		"open":       "開く",
+		"stage.stop": "フルスクリーン演出を停止 (Esc)",
+	},
+}
+
+func stageMenuItems() []*mygo.MenuItem {
+	if bridge == nil || !bridge.StageStatus().Active {
+		return nil
+	}
+	return []*mygo.MenuItem{
+		{
+			Label: tr("stage.stop"),
+			Click: func(*mygo.MenuItem, *mygo.Window) { bridge.CloseStage() },
+		},
+		mygo.Separator(),
+	}
 }
 
 func tr(key string) string {
@@ -331,6 +362,12 @@ func main() {
 	mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
 	mygo.App.OnWindowAllClosed(func() {})
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {
+		if stage != nil {
+			stage.Close()
+		}
+		if hostMedia != nil {
+			hostMedia.Close()
+		}
 		if watcher != nil {
 			close(watcher)
 			watcher = nil
@@ -362,6 +399,8 @@ func main() {
 		}
 		app.AttachScenes(bridge, store, scenesChanged)
 		app.AttachFlyoutSize(bridge, resizeFlyout)
+		hostMedia = newMediaCache(filepath.Join(dir, "cache"))
+		app.AttachStage(bridge, stage, hostMedia, filepath.Join(dir, "stage-schedules.json"))
 		ready()
 	})
 	if err := mygo.App.Run(); err != nil {
