@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+
+- Decoupled all scene-specific assets and schedules from the host binary; scenes now own their full-screen stage HTML, media URLs, and schedules through Nook's generic stage and cache primitives.
+
 ## 0.1.11
 
 - Added generic full-screen stage primitives for scenes (`openStage`, `closeStage`, `stageStatus`): synchronized transparent click-through overlay windows across all displays with Esc to close.
