@@ -1,6 +1,6 @@
 {
   "name": "Nook",
-  "identifier": "ai.ludion.nook",
+  "identifier": "com.sliiu.nook",
   "version": "0.1.12",
   "license": "MIT",
   "icon": "resources/icon.png",
@@ -13,5 +13,10 @@
   "updates": {
     "github": "sliiu/nook",
     "publicKey": "ld7nOK/xZuzCwVAeZKI9svfcTb/WsLYrMOmzUWCZR2Q="
+  },
+  "macos": {
+    "notarize": {
+      "keychainProfile": "apple-notary"
+    }
   }
 }
