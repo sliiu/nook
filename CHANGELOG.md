@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13
+
+- Enabled audio autoplay (`AutoplayAllow`) for full-screen stage windows so scenes with synchronized audio and countdown chimes play cleanly without user interaction.
+
 ## 0.1.12
 
 - Decoupled all scene-specific assets and schedules from the host binary; scenes now own their full-screen stage HTML, media URLs, and schedules through Nook's generic stage and cache primitives.

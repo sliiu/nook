@@ -177,6 +177,7 @@ func (s *stageManager) Open(req app.StageRequest) error {
 			Panel:          true,
 			Page: mygo.PageOptions{
 				BackgroundThrottling: mygo.ThrottlingOff,
+				Autoplay:             mygo.AutoplayAllow,
 			},
 		})
 		w.SetBounds(bounds)
