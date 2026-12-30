@@ -58,3 +58,10 @@ codesign --verify --deep --strict --verbose=2 dist/darwin-*/Nook.app
 
 echo "==> Done! Release assets uploaded to ${REPO} (${TAG}):"
 gh release view "$TAG" --repo "$REPO" --json url,isDraft,assets --jq '{url, isDraft, assets: [.assets[].name]}'
+
+if [ "$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft)" = "false" ]; then
+  echo "==> Triggering GitHub Pages deploy"
+  gh workflow run pages.yml --repo "$REPO"
+else
+  echo "==> Release is still a draft; Pages will auto-deploy when published."
+fi
