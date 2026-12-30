@@ -394,11 +394,7 @@
           RELEASE && typeof RELEASE.downloads === "number"
             ? " · 下载 " + RELEASE.downloads.toLocaleString("zh") + " 次"
             : "";
-        version.appendChild(
-          text(((RELEASE && RELEASE.tag) || "") + count + " · 未签名，首次打开请右键 → 打开"),
-        );
-        version.appendChild(document.createElement("br"));
-        version.appendChild(text("Not signed. On first launch, right-click and choose Open."));
+        version.appendChild(text(((RELEASE && RELEASE.tag) || "") + count));
       }
 
       loadScenes().catch(() => empty("清单读不到，稍后再试"));
