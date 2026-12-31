@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.14
+
+- Re-armed persisted one-shot stage schedules automatically on launch and poll when the local system clock is earlier than `fireAtMs` (while preserving one-shot anti-refire after `fireAtMs`).
+- Fixed release-triggered GitHub Pages deployment by dispatching `pages.yml` on `main` from `release.yml`.
+
 ## 0.1.13
 
 - Enabled audio autoplay (`AutoplayAllow`) for full-screen stage windows so scenes with synchronized audio and countdown chimes play cleanly without user interaction.

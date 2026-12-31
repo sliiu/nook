@@ -71,6 +71,19 @@ func AttachStage(c *Control, stage StageDriver, cache AssetCache, schedulePath s
 		return
 	}
 	loaded := loadSchedules(schedulePath)
+	nowMs := time.Now().UnixMilli()
+	reset := false
+	for i := range loaded {
+		// If the system clock is before FireAtMs on startup (e.g. clock rolled
+		// back for testing), re-arm the one-shot schedule automatically.
+		if loaded[i].Fired && loaded[i].FireAtMs > 0 && nowMs < loaded[i].FireAtMs {
+			loaded[i].Fired = false
+			reset = true
+		}
+	}
+	if reset && schedulePath != "" {
+		_ = saveSchedules(schedulePath, loaded)
+	}
 	c.mu.Lock()
 	c.stage = stage
 	c.assetCache = cache
@@ -80,7 +93,6 @@ func AttachStage(c *Control, stage StageDriver, cache AssetCache, schedulePath s
 
 	// Prefetch any assets declared by pending schedules so they are ready offline.
 	if cache != nil {
-		nowMs := time.Now().UnixMilli()
 		for _, s := range loaded {
 			if s.Fired || (s.FireAtMs+effectiveCutoffMs(s.CutoffMs)) < nowMs {
 				continue
@@ -262,7 +274,12 @@ func (c *Control) checkStageSchedules(now time.Time) {
 	}
 	var toFire *StageRequest
 	changed := false
+	nowMs := now.UnixMilli()
 	for i := range c.schedules {
+		if c.schedules[i].Fired && c.schedules[i].FireAtMs > 0 && nowMs < c.schedules[i].FireAtMs {
+			c.schedules[i].Fired = false
+			changed = true
+		}
 		if ShouldFireSchedule(now, c.schedules[i].FireAtMs, c.schedules[i].CutoffMs, c.schedules[i].Fired) {
 			c.schedules[i].Fired = true
 			req := c.schedules[i].Stage

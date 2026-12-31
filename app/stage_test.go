@@ -82,8 +82,9 @@ func TestControlStageLifecycleAndSchedule(t *testing.T) {
 		t.Fatalf("CloseStage did not close active stage")
 	}
 
-	// Schedule one-shot stage with asset prefetch
-	fireAt := time.Date(2026, time.December, 31, 23, 59, 50, 0, time.UTC)
+	// Schedule one-shot stage with asset prefetch (fireAt in the recent past so
+	// AttachStage preserves fired state on restart inside the cutoff window).
+	fireAt := time.Now().Add(-10 * time.Second).Truncate(time.Second)
 	err = c.ScheduleStage(StageSchedule{
 		ID:        "test-event",
 		FireAtMs:  fireAt.UnixMilli(),
@@ -112,12 +113,35 @@ func TestControlStageLifecycleAndSchedule(t *testing.T) {
 		t.Fatalf("expected one-shot schedule not to refire, got %d opens", len(drv.opens))
 	}
 
-	// Re-attaching from disk preserves fired state.
+	// Re-attaching from disk preserves fired state when now >= fireAt.
 	drv2 := &fakeStageDriver{}
 	c2 := &Control{}
 	AttachStage(c2, drv2, cache, schedPath)
 	c2.checkStageSchedules(fireAt.Add(4 * time.Second))
 	if len(drv2.opens) != 0 {
 		t.Fatalf("expected persisted fired flag to prevent refire after restart")
+	}
+
+	// If the system clock is before fireAt on startup or poll, fired resets so
+	// the schedule triggers again when fireAt arrives.
+	futureFireAt := time.Now().Add(time.Hour).Truncate(time.Second)
+	if err := c2.ScheduleStage(StageSchedule{
+		ID:       "future-event",
+		FireAtMs: futureFireAt.UnixMilli(),
+		CutoffMs: 55_000,
+		Stage:    StageRequest{HTML: "<html><body>future</body></html>"},
+	}); err != nil {
+		t.Fatalf("ScheduleStage future: %v", err)
+	}
+	c2.checkStageSchedules(futureFireAt.Add(time.Second))
+	if len(drv2.opens) != 1 {
+		t.Fatalf("expected future event to fire once, got %d", len(drv2.opens))
+	}
+	drv3 := &fakeStageDriver{}
+	c3 := &Control{}
+	AttachStage(c3, drv3, cache, schedPath)
+	c3.checkStageSchedules(futureFireAt.Add(time.Second))
+	if len(drv3.opens) != 1 {
+		t.Fatalf("expected fired state to re-arm when startup clock is before fireAt, got %d", len(drv3.opens))
 	}
 }
